@@ -1,0 +1,13 @@
+target
+.git
+.github
+*.md
+.env
+.env.*
+docs/
+dist/
+dist-vps/
+training/
+models/*
+!models/ktp_rec.onnx
+!models/ktp_dict.txt

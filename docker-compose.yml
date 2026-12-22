@@ -1,0 +1,26 @@
+services:
+  rest-api:
+    build: .
+    image: rust-rest-api:latest
+    container_name: rust-rest-api
+    ports:
+      - "${APP_PORT:-8081}:8080"
+    environment:
+      RUST_LOG: ${RUST_LOG:-info}
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 8080
+      OCR_MODEL_DIR: /app/models/ppocrv6
+      API_KEY: ${API_KEY:-}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      ENABLE_SWAGGER: ${ENABLE_SWAGGER:-true}
+      LOG_CLIENT_IP: ${LOG_CLIENT_IP:-false}
+      MAX_IMAGE_MB: ${MAX_IMAGE_MB:-15}
+      OCR_MAX_QUEUE: ${OCR_MAX_QUEUE:-8}
+      OCR_TIMEOUT_SECS: ${OCR_TIMEOUT_SECS:-30}
+    # Model sudah ada di dalam image; mount ini hanya agar model hasil training ulang bisa dipakai tanpa rebuild.
+    volumes:
+      - ./models/ktp_rec.onnx:/app/models/ppocrv6/rec.onnx:ro
+      - ./models/ktp_dict.txt:/app/models/ppocrv6/dict.txt:ro
+    restart: unless-stopped

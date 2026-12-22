@@ -1,0 +1,3 @@
+# Kamus karakter model dibaca baris per baris: CRLF dari checkout Windows bisa ikut terbawa ke image Docker.
+models/*.txt text eol=lf
+*.onnx binary

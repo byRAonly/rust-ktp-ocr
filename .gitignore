@@ -1,0 +1,13 @@
+/target
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+id_rsa*
+id_ed25519*
+docs/data-ktp/
+dist/
+dist-vps/
+docs/*.log
