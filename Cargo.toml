@@ -9,7 +9,17 @@ name = "rest-api"
 path = "src/main.rs"
 
 [dependencies]
-actix-web = "4.9"
+# Fitur bawaan actix-web tanpa `cookies`: API tidak memakai cookie, dan crate `cookie` 0.16 punya advisory.
+actix-web = { version = "4.9", default-features = false, features = [
+    "macros",
+    "compress-brotli",
+    "compress-gzip",
+    "compress-zstd",
+    "http2",
+    "unicode",
+    "compat",
+    "ws",
+] }
 actix-multipart = "0.7"
 actix-cors = "0.7"
 futures-util = "0.3"
@@ -18,8 +28,9 @@ serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
 uuid = { version = "1", features = ["v4"] }
 chrono = "0.4"
-utoipa = { version = "4", features = ["actix_extras"] }
-utoipa-swagger-ui = { version = "7", features = ["actix-web"] }
+utoipa = { version = "6", features = ["actix_extras"] }
+# Versi 10: skrip build-nya memakai zip >= 9 (zip 1.x punya beberapa advisory saat ekstraksi Swagger UI).
+utoipa-swagger-ui = { version = "10", features = ["actix-web"] }
 env_logger = "0.11"
 log = "0.4"
 local-ip-address = "0.6"
