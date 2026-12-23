@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
 
@@ -36,3 +37,50 @@ jobs:
 
       - name: Run tests
         run: cargo test --locked
+
+  # Image Docker siap pakai di GHCR, supaya VPS cukup `docker compose pull` tanpa compile Rust.
+  # Hanya untuk push ke main / tag v*, dan hanya bila job check lolos. Pull request tidak mem-publish image.
+  image:
+    name: Build & Push Image (GHCR)
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login ke GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Menghasilkan nama huruf kecil (wajib di GHCR): ghcr.io/byraonly/rust-ktp-ocr
+      - name: Tentukan nama & tag image
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+
+      # VPS memakai Intel Xeon (x86_64), jadi cukup amd64.
+      - name: Build & push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

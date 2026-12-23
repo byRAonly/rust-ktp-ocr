@@ -22,6 +22,33 @@ Hentikan container:
 docker compose down
 ```
 
+## 📦 Deploy di VPS dengan Image GHCR
+
+Setiap push ke `main` yang lolos CI otomatis membangun image dan mengirimnya ke GitHub Container Registry. Karena itu, VPS tidak perlu meng-compile Rust, yang berat untuk VPS ber-RAM kecil.
+
+| Tag | Isi |
+|---|---|
+| `latest` | Commit terakhir di `main` |
+| `sha-xxxxxxx` | Commit tertentu, untuk rollback |
+| `0.2.1` dst. | Hanya bila membuat tag git `v0.2.1` |
+
+Di VPS cukup ada `docker-compose.prod.yml` dan `.env`, tanpa clone repo:
+
+```bash
+# Pertama kali: ambil file compose & contoh .env, lalu isi API_KEY
+curl -fsSLO https://raw.githubusercontent.com/byRAonly/rust-ktp-ocr/main/docker-compose.prod.yml
+curl -fsSL -o .env https://raw.githubusercontent.com/byRAonly/rust-ktp-ocr/main/.env.example
+
+# Deploy / update
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
+docker image prune -f   # hapus image lama
+```
+
+Rollback: isi `IMAGE_TAG=sha-xxxxxxx` di `.env`, lalu jalankan `pull` dan `up -d` lagi. Di `.env` hasil salinan `.env.example`, ubah `ENABLE_SWAGGER=true` menjadi `false` untuk production.
+
+> Image pertama di GHCR bisa berstatus **private**. Cek di halaman profil GitHub → **Packages** → `rust-ktp-ocr` → **Package settings** → **Change visibility** → Public, supaya VPS bisa pull tanpa login.
+
 ## 🌐 Endpoint & Swagger UI
 
 | Deskripsi | URL |
